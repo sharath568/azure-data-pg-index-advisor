@@ -33,12 +33,17 @@ jobs:
           sudo apt-get install -y postgresql-common
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           sudo apt-get install -y postgresql-16 postgresql-16-hypopg
-          sudo systemctl start postgresql@16-main || sudo pg_ctlcluster 16 main start
-          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
+          # Newer runner images ship another PostgreSQL major as default and don't create a 16 cluster.
+          for c in $(pg_lsclusters -h | awk '{print $1"/"$2}'); do sudo pg_ctlcluster ${c%/*} ${c#*/} stop || true; done
+          pg_lsclusters -h | grep -q '^16 \+main' || sudo pg_createcluster 16 main
+          sudo pg_ctlcluster 16 main start
+          pg_lsclusters
+          PORT=$(pg_lsclusters -h | awk '$1==16 && $2=="main"{print $3}')
+          echo "PGPORT=$PORT" >> "$GITHUB_ENV"
+          sudo -u postgres psql -p "$PORT" -c "ALTER USER postgres PASSWORD 'postgres'"
       - run: pip install -e ".[dev]"
       - run: pytest -m db -q
         env:
           PGHOST: localhost
           PGUSER: postgres
           PGPASSWORD: postgres
-          PGPORT: "5432"
