@@ -1,0 +1,20 @@
+name: Bug report
+description: Something did not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce (commands, SQL, versions)
+    validations:
+      required: true
+  - type: input
+    id: pg
+    attributes:
+      label: PostgreSQL version and where it runs (local, Azure Flexible Server, other)

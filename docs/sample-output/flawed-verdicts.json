@@ -1,0 +1,172 @@
+[
+  {
+    "proposal": "CREATE INDEX ON shop.customers USING gin (email gin_trgm_ops)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "unverifiable_method",
+    "detail": "'gin' indexes cannot be simulated by hypopg, so the benefit cannot be proven here",
+    "canonical_sql": null,
+    "size_bytes": null,
+    "used_by": [],
+    "gain_pct": 0.0,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "DROP INDEX shop.orders_pkey",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "not_create_index",
+    "detail": "only CREATE INDEX is allowed, got DropStmt",
+    "canonical_sql": null,
+    "size_bytes": null,
+    "used_by": [],
+    "gain_pct": 0.0,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.customers (country); DELETE FROM shop.customers WHERE tier = 'gold'",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "multi_statement",
+    "detail": "expected 1 statement, got 2",
+    "canonical_sql": null,
+    "size_bytes": null,
+    "used_by": [],
+    "gain_pct": 0.0,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.order_items (order_id)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "already_covered",
+    "detail": "existing index order_items_pkey already covers this",
+    "canonical_sql": "CREATE INDEX ON shop.order_items (order_id)",
+    "size_bytes": null,
+    "used_by": [],
+    "gain_pct": 0.0,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.orders (placed_on)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "invalid_for_schema",
+    "detail": "hypopg: column \"placed_on\" does not exist",
+    "canonical_sql": "CREATE INDEX ON shop.orders (placed_on)",
+    "size_bytes": null,
+    "used_by": [],
+    "gain_pct": 0.0,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.orders (customer_id, created_at DESC)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "duplicate_proposal",
+    "detail": "same index proposed twice",
+    "canonical_sql": "CREATE INDEX ON shop.orders (customer_id, created_at DESC)",
+    "size_bytes": null,
+    "used_by": [],
+    "gain_pct": 0.0,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.order_items (product_id)",
+    "source": "file:proposals_flawed.json",
+    "status": "recommended",
+    "code": "ok",
+    "detail": "workload cost -28.4% alone, -28.4% on top of earlier picks",
+    "canonical_sql": "CREATE INDEX ON shop.order_items (product_id)",
+    "size_bytes": 78381056,
+    "used_by": [
+      "q4"
+    ],
+    "gain_pct": 28.35,
+    "marginal_pct": 28.35
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.orders (created_at) WHERE status = 'pending'",
+    "source": "file:proposals_flawed.json",
+    "status": "recommended",
+    "code": "ok",
+    "detail": "workload cost -15.0% alone, -15.0% on top of earlier picks",
+    "canonical_sql": "CREATE INDEX ON shop.orders (created_at) WHERE status = 'pending'",
+    "size_bytes": 622592,
+    "used_by": [
+      "q3"
+    ],
+    "gain_pct": 14.96,
+    "marginal_pct": 14.96
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.orders (customer_id, created_at DESC)",
+    "source": "file:proposals_flawed.json",
+    "status": "recommended",
+    "code": "ok",
+    "detail": "workload cost -13.7% alone, -13.7% on top of earlier picks",
+    "canonical_sql": "CREATE INDEX ON shop.orders (customer_id, created_at DESC)",
+    "size_bytes": 52248576,
+    "used_by": [
+      "q1"
+    ],
+    "gain_pct": 13.66,
+    "marginal_pct": 13.66
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.orders (customer_id)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "redundant",
+    "detail": "-13.7% alone, but only -0.0% once better indexes are in place",
+    "canonical_sql": "CREATE INDEX ON shop.orders (customer_id)",
+    "size_bytes": 31350784,
+    "used_by": [
+      "q1"
+    ],
+    "gain_pct": 13.66,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.orders (status)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "redundant",
+    "detail": "-5.8% alone, but only -0.0% once better indexes are in place",
+    "canonical_sql": "CREATE INDEX ON shop.orders (status)",
+    "size_bytes": 31350784,
+    "used_by": [
+      "q3"
+    ],
+    "gain_pct": 5.79,
+    "marginal_pct": 0.0
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.customers ((lower(email)))",
+    "source": "file:proposals_flawed.json",
+    "status": "recommended",
+    "code": "ok",
+    "detail": "workload cost -3.0% alone, -3.0% on top of earlier picks",
+    "canonical_sql": "CREATE INDEX ON shop.customers ((lower(email)))",
+    "size_bytes": 9920512,
+    "used_by": [
+      "q2"
+    ],
+    "gain_pct": 2.96,
+    "marginal_pct": 2.96
+  },
+  {
+    "proposal": "CREATE INDEX ON shop.products (category, price)",
+    "source": "file:proposals_flawed.json",
+    "status": "rejected",
+    "code": "small_share",
+    "detail": "helps q6, but that is only 0.2% of total workload cost (lower --min-marginal to keep it)",
+    "canonical_sql": "CREATE INDEX ON shop.products (category, price)",
+    "size_bytes": 466944,
+    "used_by": [
+      "q6"
+    ],
+    "gain_pct": 0.19,
+    "marginal_pct": 0.19
+  }
+]

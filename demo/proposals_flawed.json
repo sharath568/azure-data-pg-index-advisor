@@ -1,0 +1,57 @@
+{
+  "_note": "HAND-WRITTEN test fixture, NOT real model output. It mixes good ideas with the kinds of mistakes models (and people) make, so the gates can be shown working.",
+  "indexes": [
+    {
+      "sql": "CREATE INDEX ON shop.orders (customer_id, created_at DESC)",
+      "why": "q1: equality on customer_id, then sort on created_at DESC"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.customers ((lower(email)))",
+      "why": "q2: expression index so lower(email) can use an index"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.orders (created_at) WHERE status = 'pending'",
+      "why": "q3: small partial index for the ops queue"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.order_items (product_id)",
+      "why": "q4: filter on product_id in the big child table"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.products (category, price)",
+      "why": "q6: equality on category, then sort on price"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.orders (customer_id)",
+      "why": "q1: customer lookup"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.orders (status)",
+      "why": "q3, q8: status filter"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.order_items (order_id)",
+      "why": "q4: join column"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.orders (placed_on)",
+      "why": "q5: date range"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.customers USING gin (email gin_trgm_ops)",
+      "why": "q2: fuzzy email search"
+    },
+    {
+      "sql": "DROP INDEX shop.orders_pkey",
+      "why": "free up space"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.customers (country); DELETE FROM shop.customers WHERE tier = 'gold'",
+      "why": "q7: country filter"
+    },
+    {
+      "sql": "CREATE INDEX ON shop.orders (customer_id, created_at DESC)",
+      "why": "q1 again"
+    }
+  ]
+}
